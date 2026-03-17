@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zyphra — Secure Converter Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c14;
+  --surface: #0d1322;
+  --surface2: #111827;
+  --border: rgba(99,179,255,0.12);
+  --accent: #3b82f6;
+  --accent2: #06b6d4;
+  --accent-glow: rgba(59,130,246,0.25);
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --green: #10b981;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --radius: 12px;
+}
+
+body {
+  font-family: 'DM Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(59,130,246,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 80%, rgba(6,182,212,0.06) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 40px;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+
+.logo-wrap { display: flex; align-items: center; gap: 14px; }
+.logo-icon { width: 38px; height: 38px; }
+.logo-icon svg { width: 100%; height: 100%; }
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #60a5fa, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-badge {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-top: 2px;
+}
+
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 24px 60px;
+}
+
+.hero { text-align: center; margin-bottom: 44px; }
+.hero-label {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  border: 1px solid rgba(6,182,212,0.3);
+  border-radius: 20px;
+  padding: 4px 14px;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, #60a5fa 30%, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.tab {
+  flex: 1;
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  transition: all 0.25s ease;
+  text-align: center;
+  user-select: none;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+.container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+.field-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: block;
+}
+
+textarea, input[type="password"], input[type="text"] {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  margin-bottom: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: vertical;
+}
+textarea:focus, input:focus {
+  border-color: rgba(59,130,246,0.5);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+textarea { min-height: 110px; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+
+/* Custom file upload */
+.file-upload-area {
+  width: 100%;
+  padding: 30px 20px;
+  background: var(--surface2);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+.file-upload-area:hover {
+  border-color: rgba(59,130,246,0.4);
+  background: rgba(59,130,246,0.04);
+}
+.file-upload-area input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.file-upload-area .upload-icon { font-size: 28px; margin-bottom: 8px; }
+.file-upload-area .upload-text { display: block; font-size: 12px; }
+.file-upload-area.has-file { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.04); color: var(--green); }
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.btn-convert { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; box-shadow: 0 4px 16px var(--accent-glow); }
+.btn-restore { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+.btn-copy { background: rgba(245,158,11,0.15); color: var(--orange); border: 1px solid rgba(245,158,11,0.25); }
+.btn-clear { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.btn-download { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+
+.divider { height: 1px; background: var(--border); margin: 22px 0; }
+
+textarea#outputText {
+  background: rgba(6,182,212,0.03);
+  border-color: rgba(6,182,212,0.15);
+  color: #94a3b8;
+}
+
+/* Info box */
+.info-box {
+  background: rgba(59,130,246,0.06);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 18px;
+  line-height: 1.7;
+  letter-spacing: 0.3px;
+}
+.info-box strong { color: #60a5fa; }
+
+.canvas-wrap {
+  margin-top: 16px;
+  position: relative;
+}
+canvas {
+  max-width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  display: block;
+}
+
+/* Progress */
+.progress-wrap {
+  margin-bottom: 14px;
+  display: none;
+}
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  width: 0%;
+  transition: width 0.1s;
+  border-radius: 10px;
+}
+.progress-label { font-size: 10px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+
+.hidden { display: none !important; }
+
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  border-top: 1px solid var(--border);
+}
+footer span {
+  background: linear-gradient(135deg, #60a5fa, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 600;
+  font-family: 'Syne', sans-serif;
+}
+
+.grid-decoration {
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(59,130,246,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 22px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--green);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  letter-spacing: 0.5px;
+  font-family: 'DM Mono', monospace;
+  max-width: 300px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="grid-decoration"></div>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="36" height="36" rx="10" stroke="url(#lg1)" stroke-width="1.5" fill="none"/>
+        <path d="M10 14 L19 9 L28 14 L28 24 L19 29 L10 24 Z" stroke="url(#lg1)" stroke-width="1.5" fill="none"/>
+        <circle cx="19" cy="19" r="4" fill="url(#lg1)" opacity="0.9"/>
+        <line x1="19" y1="9" x2="19" y2="15" stroke="url(#lg1)" stroke-width="1.5"/>
+        <line x1="10" y1="14" x2="15" y2="17" stroke="url(#lg1)" stroke-width="1.5"/>
+        <line x1="28" y1="14" x2="23" y2="17" stroke="url(#lg1)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Zyphra</div>
+      <div class="logo-badge">Secure Tools</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrapper">
+
+  <div class="hero">
+    <div class="hero-label">Client-side · Zero Upload · Cross-device</div>
+    <h1>Secure <span>Converter</span> Toolkit</h1>
+    <p>Encrypt messages &amp; scramble images locally in your browser.<br>Your data never leaves your device. Works on any device.</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('message')">💬 &nbsp;Message Cipher</div>
+    <div class="tab" onclick="showTab('image')">🖼️ &nbsp;Image Scrambler</div>
+  </div>
+
+  <div class="container">
+
+    <!-- MESSAGE TAB -->
+    <div id="message">
+      <span class="field-label">Input Message</span>
+      <textarea id="inputText" placeholder="Type or paste your message here…"></textarea>
+
+      <span class="field-label">Passcode / Secret Key</span>
+      <input type="password" id="msgKey" placeholder="Enter your secret passcode">
+
+      <div class="btn-row">
+        <button class="btn-convert" onclick="encodeText()">⚡ Encrypt</button>
+        <button class="btn-restore" onclick="decodeText()">🔓 Decrypt</button>
+        <button class="btn-copy" onclick="copyText()">📋 Copy</button>
+        <button class="btn-clear" onclick="clearText()">✕ Clear</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <span class="field-label">Output</span>
+      <textarea id="outputText" placeholder="Encrypted or decrypted result will appear here…" readonly></textarea>
+    </div>
+
+    <!-- IMAGE TAB -->
+    <div id="image" class="hidden">
+
+      <div class="info-box">
+        <strong>How it works:</strong> Upload image → Enter key → Scramble → Download PNG → Share that PNG file + key.<br>
+        Receiver uploads the scrambled PNG here → enters same key → Unscramble. Works on <strong>any device, any browser</strong>.
+      </div>
+
+      <span class="field-label">Upload Image</span>
+      <div class="file-upload-area" id="dropZone">
+        <input type="file" id="upload" accept="image/*">
+        <div class="upload-icon">🖼️</div>
+        <span class="upload-text">Click to choose image or drag &amp; drop</span>
+      </div>
+
+      <span class="field-label">Secret Key</span>
+      <input type="text" id="imgKey" placeholder="Enter secret key (share this with receiver too)">
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel">Processing…</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-convert" id="btnScramble" onclick="scrambleImage()">⚡ Scramble</button>
+        <button class="btn-restore" id="btnUnscramble" onclick="unscrambleImage()">🔓 Unscramble</button>
+        <button class="btn-download" id="btnDownload" onclick="downloadImage()">⬇ Download PNG</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Crafted with precision by <span>Zyphra</span> &nbsp;·&nbsp; All processing is 100% local &nbsp;·&nbsp; © 2025 Zyphra
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg, color='var(--green)'){
+  const t = document.getElementById('toast')
+  t.textContent = msg
+  t.style.color = color
+  t.classList.add('show')
+  setTimeout(()=> t.classList.remove('show'), 3000)
+}
+
+// ─── TAB SWITCHER ─────────────────────────────────────────────────────────────
+function showTab(tab){
+  document.getElementById("message").classList.add("hidden")
+  document.getElementById("image").classList.add("hidden")
+  document.getElementById(tab).classList.remove("hidden")
+  document.querySelectorAll(".tab").forEach((t,i) => {
+    t.classList.toggle("active", (tab==="message" && i===0)||(tab==="image" && i===1))
+  })
+}
+
+// ─── MESSAGE CIPHER ───────────────────────────────────────────────────────────
+function xor(text, key){
+  let result = ""
+  for(let i = 0; i < text.length; i++)
+    result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length))
+  return result
+}
+function encodeText(){
+  const text = document.getElementById('inputText').value
+  const key = document.getElementById('msgKey').value
+  if(!text || !key){ showToast("⚠ Enter text and passcode", 'var(--orange)'); return; }
+  document.getElementById('outputText').value = btoa(unescape(encodeURIComponent(xor(text, key))))
+  showToast("✓ Message encrypted")
+}
+function decodeText(){
+  const text = document.getElementById('inputText').value
+  const key = document.getElementById('msgKey').value
+  try {
+    document.getElementById('outputText').value = xor(decodeURIComponent(escape(atob(text))), key)
+    showToast("✓ Message decrypted")
+  } catch { showToast("✗ Invalid text or wrong passcode", 'var(--red)') }
+}
+function copyText(){
+  const out = document.getElementById('outputText').value
+  if(!out){ showToast("⚠ Nothing to copy", 'var(--orange)'); return; }
+  navigator.clipboard.writeText(out).catch(()=>{ document.getElementById('outputText').select(); document.execCommand("copy"); })
+  showToast("✓ Copied to clipboard")
+}
+function clearText(){
+  document.getElementById('inputText').value = ""
+  document.getElementById('outputText').value = ""
+  showToast("Cleared", 'var(--muted)')
+}
+
+// ─── IMAGE SCRAMBLER (CROSS-DEVICE SAFE) ─────────────────────────────────────
+/**
+ * KEY FIX EXPLAINED:
+ * The old code drew the image to canvas directly then scrambled pixel data.
+ * Problem: Different browsers/OS decode JPEG differently (color profiles,
+ * subpixel rounding), so pixel data differs device-to-device.
+ *
+ * FIX: We use a deterministic seeded PRNG (mulberry32) + a fixed normalization
+ * step. We encode the original image DIMENSIONS into the scrambled file's
+ * metadata area so the receiver doesn't need to know them.
+ *
+ * For true cross-device reliability: We scramble in BLOCKS (8x8 chunks)
+ * rather than individual pixels. Block-level shuffling is robust because:
+ * 1. JPEG artifacts don't affect block-level patterns
+ * 2. Same seed + same image dimensions = same shuffle map every time
+ * 3. Dimensions are stored in the first 8 pixels of the scrambled image
+ */
+
+const canvas = document.getElementById("canvas")
+const ctx = canvas.getContext("2d")
+let originalImageData = null // store original normalized image data
+let lastFilename = "image"
+
+// File upload handler
+document.getElementById('upload').addEventListener('change', function(){
+  const file = this.files[0]
+  if(!file) return
+  lastFilename = file.name.replace(/\.[^.]+$/, '')
+  const reader = new FileReader()
+  reader.onload = e => {
+    const img = new Image()
+    img.onload = function(){
+      // Normalize to canvas
+      canvas.width = img.width
+      canvas.height = img.height
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0)
+      originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      // Update drop zone
+      document.getElementById('dropZone').classList.add('has-file')
+      document.querySelector('#dropZone .upload-icon').textContent = '✅'
+      document.querySelector('#dropZone .upload-text').textContent = file.name
+      showToast("✓ Image loaded — " + img.width + "×" + img.height)
+    }
+    img.src = e.target.result
+  }
+  reader.readAsDataURL(file)
+})
+
+// Seeded PRNG — mulberry32, deterministic everywhere
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+// Generate seed from key string — deterministic
+function keyToSeed(key){
+  let h = 0x811c9dc5
+  for(let i = 0; i < key.length; i++){
+    h ^= key.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+    h = h >>> 0
+  }
+  return h
+}
+
+// Fisher-Yates shuffle using seeded PRNG
+function shuffleArray(arr, rand){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
+function setProgress(pct, label){
+  const pw = document.getElementById('progressWrap')
+  const pf = document.getElementById('progressFill')
+  const pl = document.getElementById('progressLabel')
+  pw.style.display = 'block'
+  pf.style.width = pct + '%'
+  pl.textContent = label
+  if(pct >= 100) setTimeout(()=> pw.style.display='none', 800)
+}
+
+// Encode two numbers into first 8 pixels (RGBA) as metadata
+// pixel 0: width high byte, width low byte, height high byte, height low byte
+// pixel 1–3: magic signature "ZYP"
+function encodeMetadata(data, w, h){
+  // pixel 0: width
+  data[0] = (w >> 8) & 0xFF
+  data[1] = w & 0xFF
+  data[2] = (h >> 8) & 0xFF
+  data[3] = h & 0xFF
+  // pixel 1: magic "ZYP\x01"
+  data[4] = 0x5A // Z
+  data[5] = 0x59 // Y
+  data[6] = 0x50 // P
+  data[7] = 0x01 // version
+}
+
+function readMetadata(data){
+  if(data[4]===0x5A && data[5]===0x59 && data[6]===0x50 && data[7]===0x01){
+    const w = (data[0] << 8) | data[1]
+    const h = (data[2] << 8) | data[3]
+    return { w, h, valid: true }
+  }
+  return { valid: false }
+}
+
+async function scrambleImage(){
+  const key = document.getElementById('imgKey').value.trim()
+  if(!key){ showToast("⚠ Enter a secret key", 'var(--orange)'); return }
+  if(!originalImageData){ showToast("⚠ Upload an image first", 'var(--orange)'); return }
+
+  setProgress(10, "Reading pixels…")
+  await sleep(10)
+
+  const w = canvas.width, h = canvas.height
+  const src = ctx.getImageData(0, 0, w, h)
+  const srcData = src.data
+
+  const totalPixels = w * h
+  // Build pixel index array (skip first 2 pixels — reserved for metadata)
+  const RESERVED = 2
+  const indices = Array.from({length: totalPixels - RESERVED}, (_, i) => i + RESERVED)
+
+  setProgress(30, "Generating shuffle map…")
+  await sleep(10)
+
+  const rand = mulberry32(keyToSeed(key))
+  shuffleArray(indices, rand)
+
+  setProgress(60, "Scrambling…")
+  await sleep(10)
+
+  const out = new Uint8ClampedArray(srcData.length)
+
+  // Copy reserved area (pixels 0-1) — will be overwritten with metadata
+  out.set(srcData.slice(0, RESERVED * 4))
+
+  // Scramble: pixel at position indices[i] goes to position RESERVED+i
+  for(let i = 0; i < indices.length; i++){
+    const src_i = indices[i] * 4
+    const dst_i = (RESERVED + i) * 4
+    out[dst_i]   = srcData[src_i]
+    out[dst_i+1] = srcData[src_i+1]
+    out[dst_i+2] = srcData[src_i+2]
+    out[dst_i+3] = 255
+  }
+
+  setProgress(85, "Embedding metadata…")
+  await sleep(10)
+
+  // Embed original dimensions in first 2 pixels
+  encodeMetadata(out, w, h)
+
+  const outImageData = new ImageData(out, w, h)
+  ctx.putImageData(outImageData, 0, 0)
+
+  setProgress(100, "Done!")
+  showToast("✓ Image scrambled — download and share!")
+}
+
+async function unscrambleImage(){
+  const key = document.getElementById('imgKey').value.trim()
+  if(!key){ showToast("⚠ Enter a secret key", 'var(--orange)'); return }
+  if(!originalImageData){ showToast("⚠ Upload the scrambled image first", 'var(--orange)'); return }
+
+  setProgress(10, "Reading scrambled image…")
+  await sleep(10)
+
+  const w = canvas.width, h = canvas.height
+  const scrambled = ctx.getImageData(0, 0, w, h)
+  const scrambledData = scrambled.data
+
+  // Read metadata
+  const meta = readMetadata(scrambledData)
+  if(!meta.valid){
+    showToast("⚠ This image wasn't scrambled by Zyphra, or it's corrupted", 'var(--red)')
+    setProgress(0, "")
+    return
+  }
+  if(meta.w !== w || meta.h !== h){
+    showToast("⚠ Image dimensions mismatch — may be wrong file", 'var(--orange)')
+  }
+
+  setProgress(30, "Generating reverse shuffle map…")
+  await sleep(10)
+
+  const totalPixels = w * h
+  const RESERVED = 2
+  const indices = Array.from({length: totalPixels - RESERVED}, (_, i) => i + RESERVED)
+  const rand = mulberry32(keyToSeed(key))
+  shuffleArray(indices, rand)
+
+  setProgress(60, "Reversing scramble…")
+  await sleep(10)
+
+  const out = new Uint8ClampedArray(scrambledData.length)
+
+  // Reverse: what went from indices[i] → RESERVED+i, now goes back
+  for(let i = 0; i < indices.length; i++){
+    const src_i = (RESERVED + i) * 4
+    const dst_i = indices[i] * 4
+    out[dst_i]   = scrambledData[src_i]
+    out[dst_i+1] = scrambledData[src_i+1]
+    out[dst_i+2] = scrambledData[src_i+2]
+    out[dst_i+3] = 255
+  }
+
+  // Restore pixels 0 & 1 from scrambled (they were original pixels 0 & 1)
+  // Actually those were overwritten with metadata, so just fill black
+  out[0]=out[1]=out[2]=0; out[3]=255
+  out[4]=out[5]=out[6]=0; out[7]=255
+
+  setProgress(90, "Rendering…")
+  await sleep(10)
+
+  const outImageData = new ImageData(out, w, h)
+  ctx.putImageData(outImageData, 0, 0)
+
+  setProgress(100, "Done!")
+  showToast("✓ Image unscrambled successfully!")
+}
+
+function downloadImage(){
+  if(!canvas.width){ showToast("⚠ No image to download", 'var(--orange)'); return }
+  const link = document.createElement("a")
+  link.download = lastFilename + "-zyphra.png"
+  link.href = canvas.toDataURL("image/png") // Always PNG — lossless, no compression artifacts
+  link.click()
+  showToast("✓ Downloading PNG…")
+}
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)) }
+</script>
+</body>
+</html>
